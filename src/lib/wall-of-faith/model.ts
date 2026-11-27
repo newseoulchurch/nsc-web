@@ -139,3 +139,22 @@ export function groupTimeline(
         a.sortDate === b.sortDate ? a.title.localeCompare(b.title) : a.sortDate < b.sortDate ? -1 : 1),
     }));
 }
+
+// What a timeline row says beside its circle: the description, or (when an event has none) Margot's
+// significance, so an event is never an empty row.
+export function nodeText(e: WofEvent): { text: string; fromSignificance: boolean } | null {
+  const description = e.description.trim();
+  if (description) return { text: description, fromSignificance: false };
+  const significance = e.significance?.trim();
+  return significance ? { text: significance, fromSignificance: true } : null;
+}
+
+// What opening a row adds to it: the large photo, the significance (unless the row already shows it)
+// and the video link. null = nothing more to show, so the circle is not a button.
+export function detailParts(e: WofEvent): { photo: boolean; significance: string | null; youtubeUrl: string | null } | null {
+  const shown = nodeText(e);
+  const significance = shown?.fromSignificance ? null : e.significance?.trim() || null;
+  const photo = Boolean(e.imageUrl);
+  if (!photo && !significance && !e.youtubeUrl) return null;
+  return { photo, significance, youtubeUrl: e.youtubeUrl };
+}

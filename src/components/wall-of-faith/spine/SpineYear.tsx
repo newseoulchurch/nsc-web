@@ -5,12 +5,13 @@ type Props = { group: WofYearGroup; openId: string | null; onToggle: (id: string
 
 export default function SpineYear({ group, openId, onToggle }: Props) {
   return (
-    <section className="relative">
+    // scroll-mt leaves room for the sticky year links when one of them jumps here.
+    <section id={`year-${group.year}`} data-wof-year={group.year} aria-labelledby={`year-${group.year}-label`} className="relative scroll-mt-16">
       <div className="relative flex sm:justify-center py-10">
         <div className="relative z-10 rounded-full border-2 border-[#d9c9b0] bg-white px-6 sm:px-10 py-3 text-center max-w-[18rem]">
-          <p className="text-2xl sm:text-3xl font-black italic tracking-[6px] text-[#8b7355]">{group.year}</p>
+          <h2 id={`year-${group.year}-label`} className="text-2xl sm:text-3xl font-black italic tracking-[6px] text-[#7a6548]">{group.year}</h2>
           {group.theme && (
-            <p className="text-[10px] sm:text-[11px] uppercase tracking-[2.5px] text-[#a0896a] leading-snug">{group.theme}</p>
+            <p className="text-[11px] sm:text-xs uppercase tracking-[2.5px] text-[#7a6548] leading-snug">{group.theme}</p>
           )}
         </div>
       </div>

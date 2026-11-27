@@ -82,3 +82,13 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* Wall of Faith: an opened event settles in below its circle. The content is visible by default;
+   the animation only eases its arrival, and is skipped for reduced motion. */
+@keyframes wof-detail-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wof-detail { animation: wof-detail-in 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+}

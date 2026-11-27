@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   slugify, groupTimeline, eventInputSchema, eventPatchSchema, yearInputSchema,
-  fromRow, toRowValues, eventFormPayload, describeIssues, slugWithSuffix, isWofBlob, type WofEvent,
+  fromRow, toRowValues, eventFormPayload, describeIssues, slugWithSuffix, isWofBlob, nodeText, detailParts, type WofEvent,
 } from "./model.ts";
 
 const ev = (o: Partial<WofEvent>): WofEvent => ({
@@ -155,4 +155,25 @@ test("row mapping round-trips", () => {
   assert.equal(e.dateLabel, "Mar 29, 2024");
   assert.equal(e.needsReview, false);
   assert.equal(row.sort_date, "2024-03-29");
+});
+
+test("nodeText: the description, or the significance when there is no description", () => {
+  assert.deepEqual(nodeText(ev({ description: "What happened.", significance: "Why it mattered." })),
+    { text: "What happened.", fromSignificance: false });
+  assert.deepEqual(nodeText(ev({ description: "  ", significance: "Why it mattered." })),
+    { text: "Why it mattered.", fromSignificance: true });
+  assert.equal(nodeText(ev({ description: "", significance: null })), null);
+});
+
+test("detailParts: only what the row doesn't already show; null when there is nothing to open", () => {
+  const photo = "https://x.public.blob.vercel-storage.com/wall-of-faith/a.jpg";
+  assert.deepEqual(detailParts(ev({ description: "D", significance: "S", imageUrl: photo })),
+    { photo: true, significance: "S", youtubeUrl: null });
+  // significance already stands in for the description on the row: not repeated in the detail
+  assert.deepEqual(detailParts(ev({ description: "", significance: "S", imageUrl: photo })),
+    { photo: true, significance: null, youtubeUrl: null });
+  assert.equal(detailParts(ev({ description: "", significance: "S" })), null);
+  assert.equal(detailParts(ev({ description: "D" })), null);
+  assert.deepEqual(detailParts(ev({ description: "D", youtubeUrl: "https://youtu.be/x" })),
+    { photo: false, significance: null, youtubeUrl: "https://youtu.be/x" });
 });

@@ -18,7 +18,8 @@ export default async function WallOfFaithPage() {
       {/* Header */}
       <section className="mt-[64px] sm:mt-[104px] py-[24px] sm:py-[31px] text-center">
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight">WALL OF FAITH</h1>
-        <p className="mt-4 text-base sm:text-lg text-gray-500">Every step of the journey.</p>
+        <p className="mt-4 text-base sm:text-lg text-gray-600">Every step of the journey.</p>
+        <p className="mt-2 text-sm text-gray-600">Open a photo to see the moment and what it meant to us.</p>
       </section>
 
       {/* Timeline */}
