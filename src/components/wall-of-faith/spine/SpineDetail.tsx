@@ -28,9 +28,12 @@ export default function SpineDetail({ id, event, parts }: { id: string; event: W
               href={parts.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-block text-sm font-bold text-[#b00000] hover:underline ${parts.significance ? "mt-3" : ""}`}
+              className={`inline-flex items-center gap-1.5 text-sm font-bold text-[#b00000] underline-offset-4 hover:underline ${parts.significance ? "mt-3" : ""}`}
             >
-              ▶ Watch on YouTube
+              <svg aria-hidden viewBox="0 0 12 12" className="h-3 w-3 fill-current">
+                <path d="M2.5 1.2v9.6L10.5 6z" />
+              </svg>
+              Watch on YouTube
             </a>
           )}
         </div>

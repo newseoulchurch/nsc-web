@@ -16,12 +16,12 @@ export default function SpineNode({ event, side, open, onToggle }: Props) {
   const heading = (
     <div className={`min-w-0 [overflow-wrap:anywhere] ${side === "left" ? "sm:text-right" : "sm:text-left"}`}>
       <p className="text-xs uppercase tracking-[1.5px] text-[#7a6548]">{event.dateLabel}</p>
+      <h3 className="mt-0.5 text-lg sm:text-xl font-bold text-[#3d2f1e] leading-tight [text-wrap:balance]">{event.title}</h3>
       {event.milestone && (
-        <div className="my-1">
+        <div className="mt-1.5">
           <MilestoneBadge text={event.milestone} />
         </div>
       )}
-      <h3 className="text-lg sm:text-xl font-bold text-[#3d2f1e] leading-tight [text-wrap:balance]">{event.title}</h3>
     </div>
   );
   const body = text && (
@@ -79,7 +79,7 @@ export default function SpineNode({ event, side, open, onToggle }: Props) {
           <div aria-hidden className={SLOT}>{face}</div>
         )}
         <div className={`hidden sm:block ${side === "left" ? "sm:order-3" : "sm:order-1"}`}>{body}</div>
-        <div className="sm:hidden min-w-0 space-y-1">
+        <div className="sm:hidden min-w-0 space-y-1.5">
           {heading}
           {body}
         </div>

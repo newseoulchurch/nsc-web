@@ -14,7 +14,7 @@ export default async function WallOfFaithPage() {
   const groups = await loadWallOfFaith(adminDb(), { includeReview: false });
 
   return (
-    <div className="px-4 sm:px-[85px]">
+    <div className="px-4 sm:px-8 lg:px-[85px]">
       {/* Header */}
       <section className="mt-[64px] sm:mt-[104px] py-[24px] sm:py-[31px] text-center">
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight">WALL OF FAITH</h1>

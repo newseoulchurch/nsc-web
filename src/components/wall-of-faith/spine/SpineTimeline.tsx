@@ -32,14 +32,14 @@ export default function SpineTimeline({ groups }: { groups: WofYearGroup[] }) {
   };
 
   return (
-    <div className="relative mx-auto max-w-5xl pb-[64px] sm:pb-[97px]">
+    <div className="relative mx-auto max-w-5xl pb-[64px] sm:pb-[97px] selection:bg-[#eadcc6] selection:text-[#3d2f1e]">
       {groups.length > 1 && (
         // A white band that fades out below the links, so the timeline scrolls under them cleanly.
         <nav
           aria-label="Jump to a year"
           className="sticky top-0 z-20 flex justify-center pt-3 pb-5 pointer-events-none bg-[linear-gradient(to_bottom,#fff_0,#fff_70%,rgba(255,255,255,0)_100%)]"
         >
-          <ul className="pointer-events-auto flex gap-1 rounded-full border border-[#e3d6c1] bg-white p-1 shadow-[0_2px_10px_rgba(61,47,30,0.08)]">
+          <ul className="pointer-events-auto flex gap-1 rounded-full border border-[#e3d6c1] bg-white p-1">
             {groups.map((g) => {
               const active = g.year === activeYear;
               return (
