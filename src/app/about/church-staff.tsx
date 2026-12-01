@@ -26,7 +26,7 @@ export default function ChurchStaff() {
     {
       id: 3,
       name: "Isak Choi",
-      description: "Creative Arts",
+      description: "Praxis",
       image: "/assets/images/about/church-staff/IsakGif.gif",
     },
 
@@ -39,19 +39,19 @@ export default function ChurchStaff() {
     {
       id: 5,
       name: "Monica Oh",
-      description: "Hospitality",
+      description: "Family/Women",
       image: "/assets/images/about/church-staff/MonicaGif.gif",
     },
     {
       id: 6,
       name: "Eugene Hong",
-      description: "Media Director / Worship",
+      description: "Worship",
       image: "/assets/images/about/church-staff/EugeneGif.gif",
     },
     {
       id: 7,
       name: "Jaedong Na",
-      description: "Multimedia / Worship",
+      description: "Creative Technology",
       image: "/assets/images/about/church-staff/JaedongGif.gif",
     },
     {
@@ -69,7 +69,7 @@ export default function ChurchStaff() {
     {
       id: 24,
       name: "Rachel Hwang",
-      description: "Admin GSN",
+      description: "Admin",
       image: "/assets/images/about/church-staff/RachelGif.gif",
     },
 
@@ -88,7 +88,7 @@ export default function ChurchStaff() {
     {
       id: 10,
       name: "Helen Kang",
-      description: "Publication",
+      description: "Publication/Education",
       image: "/assets/images/about/church-staff/HelenGif.gif",
     },
     // {
@@ -118,7 +118,7 @@ export default function ChurchStaff() {
     {
       id: 18,
       name: "Enzo Choi",
-      description: "Communications",
+      description: "Fellowship",
       image: "/assets/images/about/church-staff/EnzoGif.gif",
     },
     // {
@@ -136,13 +136,13 @@ export default function ChurchStaff() {
     {
       id: 21,
       name: "Chanhee Lee",
-      description: "Website",
+      description: "Software / Choir",
       image: "/assets/images/about/church-staff/ChanheeGif.gif",
     },
     {
       id: 25,
       name: "Hiwan Bayru",
-      description: "Lighting",
+      description: "Communications",
       image: "/assets/images/about/church-staff/HiwanGif.gif",
     },
     {
