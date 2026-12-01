@@ -39,7 +39,7 @@ export default function ChurchStaff() {
     {
       id: 5,
       name: "Monica Oh",
-      description: "Family/Women",
+      description: "Family / Women",
       image: "/assets/images/about/church-staff/MonicaGif.gif",
     },
     {
@@ -88,7 +88,7 @@ export default function ChurchStaff() {
     {
       id: 10,
       name: "Helen Kang",
-      description: "Publication/Education",
+      description: "Publication / Education",
       image: "/assets/images/about/church-staff/HelenGif.gif",
     },
     // {
