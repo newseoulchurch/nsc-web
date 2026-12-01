@@ -57,13 +57,13 @@ export default function ChurchStaff() {
     {
       id: 22,
       name: "Grace Na",
-      description: "Fellowship",
+      description: "Archives",
       image: "/assets/images/about/church-staff/GraceGif.gif",
     },
     {
       id: 23,
       name: "Nabi Sanni",
-      description: "Welcoming / Followup",
+      description: "Welcoming",
       image: "/assets/images/about/church-staff/NabiGif.gif",
     },
     {
@@ -148,7 +148,7 @@ export default function ChurchStaff() {
     {
       id: 26,
       name: "Grace Bae",
-      description: "Welcoming",
+      description: "Fellowship",
       image: "/assets/images/about/church-staff/GraceBaeGif.gif",
     },
   ];
