@@ -1,7 +1,7 @@
 /** @format */
 
 import React from "react";
-import Image from "next/image";
+import StaffVideo from "./staff-video";
 
 export default function ChurchStaff() {
   const churchStaffMembers = [
@@ -9,25 +9,25 @@ export default function ChurchStaff() {
       id: 0,
       name: "Joe Oh",
       description: "Vision Casting Pastor",
-      image: "/assets/images/about/church-staff/PjoeGif.gif",
+      video: "/assets/videos/church-staff/Pjoe",
     },
     {
       id: 1,
       name: "Elias Kim",
       description: "Admin Pastor",
-      image: "/assets/images/about/church-staff/PEliasGif.gif",
+      video: "/assets/videos/church-staff/PElias",
     },
     {
       id: 2,
       name: "Margot Chae",
       description: "Space / Kitchen",
-      image: "/assets/images/about/church-staff/MargotGif.gif",
+      video: "/assets/videos/church-staff/Margot",
     },
     {
       id: 3,
       name: "Isak Choi",
       description: "Praxis",
-      image: "/assets/images/about/church-staff/IsakGif.gif",
+      video: "/assets/videos/church-staff/Isak",
     },
 
     // {
@@ -40,37 +40,37 @@ export default function ChurchStaff() {
       id: 5,
       name: "Monica Oh",
       description: "Family / Women",
-      image: "/assets/images/about/church-staff/MonicaGif.gif",
+      video: "/assets/videos/church-staff/Monica",
     },
     {
       id: 6,
       name: "Eugene Hong",
       description: "Worship",
-      image: "/assets/images/about/church-staff/EugeneGif.gif",
+      video: "/assets/videos/church-staff/Eugene",
     },
     {
       id: 7,
       name: "Jaedong Na",
       description: "Creative Technology",
-      image: "/assets/images/about/church-staff/JaedongGif.gif",
+      video: "/assets/videos/church-staff/Jaedong",
     },
     {
       id: 22,
       name: "Grace Na",
       description: "Archives",
-      image: "/assets/images/about/church-staff/GraceGif.gif",
+      video: "/assets/videos/church-staff/Grace",
     },
     {
       id: 23,
       name: "Nabi Sanni",
       description: "Welcoming",
-      image: "/assets/images/about/church-staff/NabiGif.gif",
+      video: "/assets/videos/church-staff/Nabi",
     },
     {
       id: 24,
       name: "Rachel Hwang",
       description: "Admin",
-      image: "/assets/images/about/church-staff/RachelGif.gif",
+      video: "/assets/videos/church-staff/Rachel",
     },
 
     // {
@@ -83,13 +83,13 @@ export default function ChurchStaff() {
       id: 9,
       name: "Sohee Kim",
       description: "Videography",
-      image: "/assets/images/about/church-staff/SoheeGif.gif",
+      video: "/assets/videos/church-staff/Sohee",
     },
     {
       id: 10,
       name: "Helen Kang",
       description: "Publication / Education",
-      image: "/assets/images/about/church-staff/HelenGif.gif",
+      video: "/assets/videos/church-staff/Helen",
     },
     // {
     //   id: 12,
@@ -119,7 +119,7 @@ export default function ChurchStaff() {
       id: 18,
       name: "Enzo Choi",
       description: "Fellowship",
-      image: "/assets/images/about/church-staff/EnzoGif.gif",
+      video: "/assets/videos/church-staff/Enzo",
     },
     // {
     //   id: 19,
@@ -131,25 +131,25 @@ export default function ChurchStaff() {
       id: 20,
       name: "Elaina Choi",
       description: "Service",
-      image: "/assets/images/about/church-staff/ElainaGif.gif",
+      video: "/assets/videos/church-staff/Elaina",
     },
     {
       id: 21,
       name: "Chanhee Lee",
       description: "Software / Choir",
-      image: "/assets/images/about/church-staff/ChanheeGif.gif",
+      video: "/assets/videos/church-staff/Chanhee",
     },
     {
       id: 25,
       name: "Hiwan Bayru",
       description: "Communications",
-      image: "/assets/images/about/church-staff/HiwanGif.gif",
+      video: "/assets/videos/church-staff/Hiwan",
     },
     {
       id: 26,
       name: "Grace Bae",
       description: "Fellowship",
-      image: "/assets/images/about/church-staff/GraceBaeGif.gif",
+      video: "/assets/videos/church-staff/GraceBae",
     },
   ];
   return (
@@ -167,13 +167,7 @@ export default function ChurchStaff() {
           {churchStaffMembers.map((member, index) => (
             <React.Fragment key={member.id}>
               <div className="flex flex-col items-center gap-2">
-                <Image
-                  className="rounded-md"
-                  src={member.image}
-                  alt={member.name}
-                  width={275}
-                  height={275}
-                />
+                <StaffVideo src={member.video} name={member.name} />
 
                 <div className="text-lg font-bold mt-[10px]">{member.name}</div>
                 <div className="text-lg text-[#8F8F8F] font-bold">
