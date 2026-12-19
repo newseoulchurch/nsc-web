@@ -6,7 +6,10 @@ import BulletinItemFrame from "./BulletinItemFrame"
 import BulletinImage from "./BulletinImage"
 import BulletinNote from "./BulletinNote"
 import BulletinMobileList from "./BulletinMobileList"
-import BulletinLightbox from "./BulletinLightbox"
+import BulletinSlideshow, { type Slide } from "./BulletinSlideshow"
+import BulletinVisibilityBar from "./BulletinVisibilityBar"
+import { sortReadingOrder } from "./mobileOrder"
+import { itemStatus } from "./visibility"
 import BulletinToolbar from "./BulletinToolbar"
 import BulletinFormatBar from "./BulletinFormatBar"
 import { noteFontVariables } from "./noteFonts"
@@ -60,6 +63,10 @@ function isVisible(item: Item, mode: Mode): boolean {
   return item.type === "image" || item.content.trim().length > 0
 }
 
+const VISIBILITY_DEFAULTS = { hidden: false, show_from: null, hide_after: null, alt_text: null } as const
+
+type OriginRect = { x: number; y: number; width: number; height: number }
+
 function clampBoardHeight(requested: number, items: Item[]): { value: number; message: string | null } {
   const bounded = Math.min(BOARD_HEIGHT.max, Math.max(BOARD_HEIGHT.min, Math.round(requested)))
   const lowest = items.reduce((max, item) => Math.max(max, item.y + item.height), 0)
@@ -90,9 +97,8 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
   const [heightMessage, setHeightMessage] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [lightboxOrigin, setLightboxOrigin] = useState<{ x: number; y: number; width: number; height: number } | null>(null)
+  const [slideshow, setSlideshow] = useState<{ startIndex: number; origin: OriginRect | null } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<DragState | null>(null)
 
@@ -215,7 +221,7 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
       return
     }
     const row = await res.json()
-    const newItem: BulletinImageItem = { ...row, type: "image" }
+    const newItem: BulletinImageItem = { ...VISIBILITY_DEFAULTS, ...row, type: "image" }
 
     const url = URL.createObjectURL(file)
     const img = new window.Image()
@@ -251,6 +257,7 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
       rotation: 0,
       z_index: maxZ + 1,
       created_at: new Date().toISOString(),
+      ...VISIBILITY_DEFAULTS,
     }
     setItems((prev) => [...prev, note])
     setSelectedId(note.id)
@@ -261,6 +268,10 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
     setItems((prev) =>
       prev.map((item) => (item.id === id && item.type === "text" ? { ...item, ...patch } : item))
     )
+  }
+
+  function handleItemChange(id: string, patch: Partial<Pick<Item, "hidden" | "show_from" | "hide_after" | "alt_text">>) {
+    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)))
   }
 
   async function handleDelete(item: Item) {
@@ -297,6 +308,21 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
 
   const visibleItems = items.filter((item) => isVisible(item, mode))
 
+  // Slides follow the board's reading order (top-to-bottom, left-to-right), the same order as the
+  // phone list. Only posters are slides; notes act as headings on the board.
+  const slideItems = mode === "view"
+    ? sortReadingOrder(visibleItems).filter((item): item is BulletinImageItem => item.type === "image")
+    : []
+  const slides: Slide[] = slideItems.map((item) => ({ id: item.id, url: item.image_url, alt: item.alt_text }))
+  const altById = new Map(
+    slideItems.map((item, i) => [item.id, item.alt_text ?? `poster ${i + 1} of ${slideItems.length}`])
+  )
+
+  function openSlideshow(id: string, origin: OriginRect | null) {
+    const startIndex = slides.findIndex((slide) => slide.id === id)
+    if (startIndex >= 0) setSlideshow({ startIndex, origin })
+  }
+
   return (
     <div className={`w-full ${noteFontVariables}`}>
       {mode === "edit" && (
@@ -316,6 +342,12 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
             <BulletinFormatBar
               item={selectedNote}
               onChange={(patch) => handleNoteChange(selectedNote.id, patch)}
+            />
+          )}
+          {selectedItem && (
+            <BulletinVisibilityBar
+              item={selectedItem}
+              onChange={(patch) => handleItemChange(selectedItem.id, patch)}
             />
           )}
         </>
@@ -348,6 +380,9 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
                 item={item}
                 mode={mode}
                 selected={selectedId === item.id}
+                status={mode === "edit" ? itemStatus(item) : undefined}
+                viewLabel={item.type === "image" ? `Open poster: ${altById.get(item.id) ?? "announcement"}` : undefined}
+                onToggleHidden={() => handleItemChange(item.id, { hidden: !item.hidden })}
                 lockAspect={item.type === "image"}
                 onSelect={() => select(item.id)}
                 onDelete={() => handleDelete(item)}
@@ -359,12 +394,12 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
                 onDoubleClick={item.type === "text" ? () => setEditingId(item.id) : undefined}
                 onViewClick={
                   item.type === "image"
-                    ? (rect) => { setLightboxUrl(item.image_url); setLightboxOrigin(rect) }
+                    ? (rect) => openSlideshow(item.id, rect)
                     : undefined
                 }
               >
                 {item.type === "image" ? (
-                  <BulletinImage item={item} />
+                  <BulletinImage item={item} alt={mode === "view" ? "" : undefined} />
                 ) : (
                   <BulletinNote
                     item={item}
@@ -389,15 +424,21 @@ export default function BulletinBoard({ initialItems, initialBoardHeight, mode }
         }}
       >
         <div className="w-full p-4 flex flex-col gap-4" style={{ ...corkboardStyle, minHeight: 300 }}>
-          <BulletinMobileList items={visibleItems} mode={mode} onOpenImage={setLightboxUrl} />
+          <BulletinMobileList
+            items={visibleItems}
+            mode={mode}
+            altById={altById}
+            onOpenImage={(id, rect) => openSlideshow(id, rect)}
+          />
         </div>
       </div>
 
-      {lightboxUrl && (
-        <BulletinLightbox
-          imageUrl={lightboxUrl}
-          originRect={lightboxOrigin}
-          onClose={() => { setLightboxUrl(null); setLightboxOrigin(null) }}
+      {slideshow && slides.length > 0 && (
+        <BulletinSlideshow
+          slides={slides}
+          startIndex={slideshow.startIndex}
+          originRect={slideshow.origin}
+          onClose={() => setSlideshow(null)}
         />
       )}
     </div>

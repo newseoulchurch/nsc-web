@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
-import { parseBulletinItem } from "@/types/bulletin"
+import { isDateString, parseBulletinItem } from "@/types/bulletin"
 import type { BulletinItem } from "@/types/bulletin"
 import { loadBoard } from "@/lib/bulletin"
 import {
@@ -12,6 +12,7 @@ import {
   NOTE_LIMIT,
   NOTE_SIZES,
 } from "@/components/bulletin/noteOptions"
+import { ALT_TEXT_MAX } from "@/components/bulletin/visibility"
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -24,11 +25,19 @@ function supabase() {
 
 function validateItem(raw: unknown): BulletinItem | null {
   if (typeof raw !== "object" || raw === null) return null
-  const item = parseBulletinItem(raw as Record<string, unknown>)
+  const row = raw as Record<string, unknown>
+  // parseBulletinItem is lenient with these so old rows load; a save must send them well-formed.
+  if (row.hidden !== undefined && typeof row.hidden !== "boolean") return null
+  for (const key of ["show_from", "hide_after"] as const) {
+    if (row[key] != null && !isDateString(row[key])) return null
+  }
+  if (row.alt_text != null && (typeof row.alt_text !== "string" || row.alt_text.length > ALT_TEXT_MAX)) return null
+  const item = parseBulletinItem(row)
   if (!item) return null
   if (!UUID_RE.test(item.id)) return null
   if (Number.isNaN(Date.parse(item.created_at))) return null
   if (!Number.isInteger(item.z_index)) return null
+  if (item.show_from && item.hide_after && item.hide_after < item.show_from) return null
   if (item.type === "text") {
     if (item.content.length > NOTE_CONTENT_MAX) return null
     if (!(NOTE_SIZES as readonly number[]).includes(item.font_size)) return null
@@ -48,6 +57,10 @@ function toRow(item: BulletinItem) {
     rotation: item.rotation,
     z_index: item.z_index,
     created_at: item.created_at,
+    hidden: item.hidden,
+    show_from: item.show_from,
+    hide_after: item.hide_after,
+    alt_text: item.alt_text,
   }
   if (item.type === "image") {
     return { ...base, image_url: item.image_url, content: null, font: null, font_size: null, text_color: null, note_color: null, text_align: null }
@@ -65,7 +78,7 @@ function toRow(item: BulletinItem) {
 }
 
 export async function GET() {
-  const { items, boardHeight } = await loadBoard(supabase())
+  const { items, boardHeight } = await loadBoard(supabase(), { liveOnly: true })
   return NextResponse.json({ items, board_height: boardHeight })
 }
 
