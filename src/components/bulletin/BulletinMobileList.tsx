@@ -8,10 +8,11 @@ import { orderForMobile } from "./mobileOrder"
 type Props = {
   items: BulletinItem[]
   mode: Mode
-  onOpenImage: (url: string) => void
+  altById: Map<string, string>
+  onOpenImage: (id: string, rect: { x: number; y: number; width: number; height: number }) => void
 }
 
-export default function BulletinMobileList({ items, mode, onOpenImage }: Props) {
+export default function BulletinMobileList({ items, mode, altById, onOpenImage }: Props) {
   return (
     <>
       {orderForMobile(items).map((block) =>
@@ -32,7 +33,29 @@ export default function BulletinMobileList({ items, mode, onOpenImage }: Props) 
           </div>
         ) : (
           <div key={block.items[0].id} className="grid grid-cols-2 gap-4">
-            {block.items.map((item) => (
+            {block.items.map((item) => mode === "view" ? (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={`Open poster: ${altById.get(item.id) ?? "announcement"}`}
+                className="block p-0 border-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                style={{
+                  transform: `rotate(${item.rotation}deg)`,
+                  boxShadow: "4px 6px 16px rgba(0,0,0,0.45)",
+                  borderRadius: 2,
+                  overflow: "hidden",
+                  aspectRatio: "3/4",
+                  cursor: "pointer",
+                  touchAction: "manipulation",
+                }}
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  onOpenImage(item.id, { x: r.x, y: r.y, width: r.width, height: r.height })
+                }}
+              >
+                <BulletinImage item={item} alt="" />
+              </button>
+            ) : (
               <div
                 key={item.id}
                 style={{
@@ -41,9 +64,7 @@ export default function BulletinMobileList({ items, mode, onOpenImage }: Props) 
                   borderRadius: 2,
                   overflow: "hidden",
                   aspectRatio: "3/4",
-                  cursor: "pointer",
                 }}
-                onClick={mode === "view" ? () => onOpenImage(item.image_url) : undefined}
               >
                 <BulletinImage item={item} />
               </div>
