@@ -13,6 +13,10 @@ export type BulletinItemBase = {
   rotation: number
   z_index: number
   created_at: string
+  hidden: boolean
+  show_from: string | null
+  hide_after: string | null
+  alt_text: string | null
 }
 
 export type BulletinImageItem = BulletinItemBase & {
@@ -48,6 +52,12 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value)
 }
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+export function isDateString(value: unknown): value is string {
+  return typeof value === "string" && DATE_RE.test(value) && !Number.isNaN(Date.parse(value))
+}
+
 function parseBase(row: Record<string, unknown>): BulletinItemBase | null {
   const { id, x, y, width, height, rotation, z_index, created_at } = row
   if (typeof id !== "string" || typeof created_at !== "string") return null
@@ -61,6 +71,11 @@ function parseBase(row: Record<string, unknown>): BulletinItemBase | null {
     rotation,
     z_index,
     created_at,
+    // Rows saved before the visibility columns existed have none of these: treat as shown.
+    hidden: row.hidden === true,
+    show_from: isDateString(row.show_from) ? row.show_from : null,
+    hide_after: isDateString(row.hide_after) ? row.hide_after : null,
+    alt_text: typeof row.alt_text === "string" && row.alt_text.trim() ? row.alt_text : null,
   }
 }
 

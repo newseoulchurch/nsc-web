@@ -9,7 +9,7 @@ export default async function BulletinPage() {
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
-  const { items, boardHeight } = await loadBoard(db)
+  const { items, boardHeight } = await loadBoard(db, { liveOnly: true })
 
   return (
     <div className="w-full pb-20">

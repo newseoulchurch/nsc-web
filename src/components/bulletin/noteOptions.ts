@@ -36,7 +36,7 @@ export const NOTE_DEFAULTS: Pick<
   height: 120,
 }
 
-export const IMAGE_LIMIT = 15
+export const IMAGE_LIMIT = 30
 export const NOTE_LIMIT = 10
 export const NOTE_CONTENT_MAX = 500
 
